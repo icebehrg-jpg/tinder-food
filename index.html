@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FoodMatch - Descubra seu próximo prato favorito</title>
+    
+    <!-- Bootstrap 5 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons via CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-primary: #ff4458;
+            --brand-gradient: linear-gradient(135deg, #ff4458 0%, #ff7854 100%);
+            --like-color: #21d07c;
+            --nope-color: #ff4458;
+            --super-color: #1da1f2;
+            --rewind-color: #f5b748;
+            --bg-app: #f3f4f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* Container Principal estilo Smartphone / App Moderno */
+        .app-shell {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 820px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        @media (min-width: 576px) {
+            .app-shell {
+                height: 92vh;
+                border-radius: 32px;
+                border: 1px solid rgba(0, 0, 0, 0.06);
+            }
+        }
+
+        /* Cabeçalho */
+        .app-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            z-index: 10;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .brand-logo {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.45rem;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon-wrapper {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(255, 68, 88, 0.3);
+        }
+
+        .btn-matches {
+            background: #fff1f2;
+            color: var(--brand-primary);
+            border: none;
+            border-radius: 50px;
+            padding: 8px 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-matches:hover {
+            background: #ffe4e6;
+            transform: translateY(-1px);
+        }
+
+        /* Área da Pilha de Cards */
+        .card-deck-container {
+            flex: 1;
+            position: relative;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .tinder-card {
+            position: absolute;
+            width: calc(100% - 32px);
+            height: calc(100% - 20px);
+            border-radius: 24px;
+            overflow: hidden;
+            background-color: #1f2937;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+            cursor: grab;
+            will-change: transform;
+            touch-action: none;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+
+        .tinder-card.dragging {
+            transition: none !important;
+            cursor: grabbing;
+        }
+
+        .tinder-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        /* Gradiente de leitura na base do card */
+        .card-gradient-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.92) 0%,
+                rgba(0, 0, 0, 0.55) 38%,
+                rgba(0, 0, 0, 0.05) 65%,
+                rgba(0, 0, 0, 0.2) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Badge de Preço no topo */
+        .price-pill {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 2;
+        }
+
+        .rating-pill {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            color: #111827;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 50px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Informações do Prato */
+        .card-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 22px;
+            color: #ffffff;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .dish-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.65rem;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .restaurant-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.92rem;
+            color: #e5e7eb;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .dish-desc {
+            font-size: 0.86rem;
+            color: #d1d5db;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tag-badge {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Carimbos Dinâmicos (QUERO! / PASSO / SUPER) */
+        .stamp {
+            position: absolute;
+            top: 68px;
+            padding: 6px 18px;
+            border-radius: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 4px solid;
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 0.05s linear;
+        }
+
+        .stamp-like {
+            left: 24px;
+            color: var(--like-color);
+            border-color: var(--like-color);
+            transform: rotate(-14deg);
+            background: rgba(33, 208, 124, 0.12);
+        }
+
+        .stamp-nope {
+            right: 24px;
+            color: var(--nope-color);
+            border-color: var(--nope-color);
+            transform: rotate(14deg);
+            background: rgba(255, 68, 88, 0.12);
+        }
+
+        .stamp-super {
+            bottom: 180px;
+            top: auto;
+            left: 50%;
+            transform: translateX(-50%) rotate(-6deg);
+            color: var(--super-color);
+            border-color: var(--super-color);
+            background: rgba(29, 161, 242, 0.15);
+            font-size: 1.7rem;
+            white-space: nowrap;
+        }
+
+        /* Barra de Controles Inferiores */
+        .controls-bar {
+            padding: 14px 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: #ffffff;
+            z-index: 10;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .action-btn:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-sm-circle {
+            width: 48px;
+            height: 48px;
+            font-size: 1.25rem;
+        }
+
+        .btn-lg-circle {
+            width: 64px;
+            height: 64px;
+            font-size: 1.75rem;
+        }
+
+        .btn-rewind { color: var(--rewind-color); }
+        .btn-nope { color: var(--nope-color); }
+        .btn-super { color: var(--super-color); }
+        .btn-like { color: var(--like-color); }
+
+        .btn-like:hover:not(:disabled) {
+            background: var(--like-color);
+            color: #ffffff;
+        }
+
+        .btn-nope:hover:not(:disabled) {
+            background: var(--nope-color);
+            color: #ffffff;
+        }
+
+        .btn-super:hover:not(:disabled) {
+            background: var(--super-color);
+            color: #ffffff;
+        }
+
+        /* Tela Vazia (Acabaram os pratos) */
+        .empty-state {
+            text-align: center;
+            padding: 32px 24px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .pulse-ring {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #fff1f2;
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .pulse-ring::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid var(--brand-primary);
+            opacity: 0.3;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            70% { transform: scale(1.2); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Overlay Festivo de "Deu Match Gastronômico!" */
+        .match-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(165deg, rgba(255, 68, 88, 0.96) 0%, rgba(225, 29, 72, 0.98) 100%);
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            text-align: center;
+            color: white;
+            animation: matchPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes matchPop {
+            0% { opacity: 0; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .match-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 2.25rem;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .match-avatars {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 24px 0;
+            position: relative;
+        }
+
+        .match-circle {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            background: #fff;
+        }
+
+        .match-circle:first-child {
+            transform: translateX(12px) rotate(-6deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff1f2;
+            color: var(--brand-primary);
+            font-size: 3rem;
+        }
+
+        .match-circle:last-child {
+            transform: translateX(-12px) rotate(6deg);
+        }
+
+        .match-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Estilo Offcanvas Meus Matches */
+        .liked-item-card {
+            border: 1px solid #f3f4f6;
+            border-radius: 16px;
+            padding: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: #ffffff;
+        }
+
+        .liked-item-card:hover {
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+
+        .liked-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        /* Toast de Feedback Rápido */
+        .custom-toast {
+            position: absolute;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(17, 24, 39, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .custom-toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <!-- Cabeçalho -->
+        <header class="app-header">
+            <div class="brand-logo">
+                <div class="brand-icon-wrapper">
+                    <i class="bi bi-fire"></i>
+                </div>
+                <span>FoodMatch</span>
+            </div>
+
+            <button class="btn-matches" type="button" data-bs-toggle="offcanvas" data-bs-target="#matchesOffcanvas" aria-controls="matchesOffcanvas">
+                <i class="bi bi-heart-fill"></i>
+                <span>Matches</span>
+                <span class="badge rounded-pill bg-danger" id="matchCountBadge">0</span>
+            </button>
+        </header>
+
+        <!-- Toast de aviso -->
+        <div id="feedbackToast" class="custom-toast"></div>
+
+        <!-- Área Principal: Pilha de Cards -->
+        <main class="card-deck-container" id="cardDeck">
+            <!-- Cards injetados dinamicamente via JS -->
+
+            <!-- Estado Vazio -->
+            <div class="empty-state" id="emptyState">
+                <div class="pulse-ring">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Acabaram as opções por perto!</h4>
+                <p class="text-muted small mb-4">
+                    Você já explorou todos os pratos deliciosos da sua região hoje. Que tal revisar seus favoritos ou recomeçar?
+                </p>
+                <div class="d-grid gap-2 w-100">
+                    <button class="btn btn-danger rounded-pill py-2 fw-semibold shadow-sm" id="btnResetDeck">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Explorar Novamente
+                    </button>
+                    <button class="btn btn-outline-secondary rounded-pill py-2 fw-semibold" data-bs-toggle="offcanvas" data-bs-target="#matchesOffcanvas">
+                        Ver Meus Matches (<span id="emptyMatchCount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Botões de Ação Inferiores -->
+        <footer class="controls-bar">
+            <button class="action-btn btn-sm-circle btn-rewind" id="btnRewind" title="Voltar prato anterior" disabled>
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button class="action-btn btn-lg-circle btn-nope" id="btnNope" title="Passo (Seta Esquerda)">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <button class="action-btn btn-sm-circle btn-super" id="btnSuper" title="Super Desejo! (Seta Cima)">
+                <i class="bi bi-star-fill"></i>
+            </button>
+            <button class="action-btn btn-lg-circle btn-like" id="btnLike" title="Quero! (Seta Direita)">
+                <i class="bi bi-heart-fill"></i>
+            </button>
+        </footer>
+
+        <!-- Overlay Festivo: Deu Match Gastronômico! -->
+        <div class="match-overlay" id="matchOverlay">
+            <span class="badge bg-white text-danger rounded-pill px-3 py-2 mb-3 fw-bold shadow-sm">
+                <i class="bi bi-stars me-1"></i> COMBINAÇÃO PERFEITA
+            </span>
+            <h2 class="match-title">Deu Match<br>Gastronômico!</h2>
+            <p class="mb-0 opacity-90 small px-2" id="matchSubtitle">
+                Você e <strong>Burger & Co.</strong> têm tudo a ver hoje!
+            </p>
+
+            <div class="match-avatars">
+                <div class="match-circle">
+                    <i class="bi bi-emoji-heart-eyes-fill"></i>
+                </div>
+                <div class="match-circle">
+                    <img id="matchDishImg" src="" alt="Prato Match">
+                </div>
+            </div>
+
+            <div class="bg-white bg-opacity-15 rounded-4 p-3 mb-4 w-100 border border-white border-opacity-25">
+                <div class="fw-bold fs-5" id="matchDishName">Smash Burger Duplo</div>
+                <div class="small opacity-90" id="matchDishPrice">R$ 42,90 • Entrega grátis no 1º pedido</div>
+            </div>
+
+            <div class="d-grid gap-2 w-100">
+                <button class="btn btn-light text-danger fw-bold rounded-pill py-3 shadow" id="btnGoToMatches">
+                    <i class="bi bi-bag-heart-fill me-2"></i>Ver Meus Matches & Pedir
+                </button>
+                <button class="btn btn-outline-light fw-semibold rounded-pill py-2" id="btnKeepSwiping">
+                    Continuar Explorando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offcanvas Bootstrap 5: Meus Matches / Favoritos -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="matchesOffcanvas" aria-labelledby="matchesOffcanvasLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="matchesOffcanvasLabel">
+                <i class="bi bi-heart-fill text-danger"></i> Meus Matches
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+        </div>
+        <div class="offcanvas-body bg-light">
+            <div id="likedListContainer" class="d-flex flex-column gap-3">
+                <!-- Lista de itens curtidos -->
+            </div>
+        </div>
+        <div class="offcanvas-footer p-3 border-top bg-white" id="offcanvasFooter" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small">Total estimado dos favoritos:</span>
+                <span class="fw-bold fs-5 text-dark" id="totalMatchesPrice">R$ 0,00</span>
+            </div>
+            <button class="btn btn-danger w-100 rounded-pill py-2 fw-bold" id="btnSimulateOrderAll">
+                <i class="bi bi-bag-check-fill me-1"></i> Simular Pedido Agora
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Simulação de Pedido -->
+    <div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content rounded-4 border-0 text-center p-4">
+                <div class="mx-auto mb-3 bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 68px; height: 68px; font-size: 2rem;">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Pedido Simulado!</h5>
+                <p class="text-muted small mb-4" id="orderModalText">
+                    Seu pedido foi enviado para a cozinha do restaurante parceiro. Bom apetite!
+                </p>
+                <button type="button" class="btn btn-dark rounded-pill w-100 fw-semibold" data-bs-dismiss="modal">
+                    Perfeito!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /**
+         * Banco de dados de pratos variados e restaurantes genéricos
+         * Imagens de alta resolução selecionadas do Unsplash com fallback seguro
+         */
+        const DISHES_DATA = [
+            {
+                id: 1,
+                name: "Smash Burger Artesanal Duplo",
+                restaurant: "Burger & Co.",
+                price: 42.90,
+                distance: "1.2 km",
+                rating: "4.9",
+                description: "Dois blends bovinos prensados na chapa, queijo cheddar inglês derretido, bacon crocante e maionese defumada no pão brioche.",
+                tags: ["Hambúrguer", "Artesanal", "Mais Pedido"],
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 2,
+                name: "Combinado Salmão Premium (24 pçs)",
+                restaurant: "Sakura Sushi House",
+                price: 78.50,
+                distance: "2.4 km",
+                rating: "4.8",
+                description: "Seleção especial do chef com sashimis frescos de salmão, niguiris trufados, uramakis filadélfia e hot rolls crocantes.",
+                tags: ["Japonesa", "Sushi", "Peixe Fresco"],
+                image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 3,
+                name: "Pizza Napolitana Margherita",
+                restaurant: "La Forneria",
+                price: 56.00,
+                distance: "0.9 km",
+                rating: "4.9",
+                description: "Massa de fermentação natural 48h assada no forno a lenha, molho de tomate pelati italiano, fior di latte e manjericão fresco.",
+                tags: ["Italiana", "Forno a Lenha", "Vegetariano"],
+                image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 4,
+                name: "Tacos Al Pastor Autênticos",
+                restaurant: "El Taco Loco",
+                price: 38.90,
+                distance: "1.8 km",
+                rating: "4.7",
+                description: "Trio de tortilhas de milho artesanais recheadas com carne suína marinada, abacaxi grelhado, coentro, cebola roxa e guacamole.",
+                tags: ["Mexicana", "Apimentado", "Street Food"],
+                image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 5,
+                name: "Spaghetti alla Carbonara",
+                restaurant: "Osteria Bella Pasta",
+                price: 49.90,
+                distance: "2.1 km",
+                rating: "4.8",
+                description: "Massa grano duro al dente envolvida em creme aveludado de gemas caipiras, queijo pecorino romano, guanciale crocante e pimenta preta.",
+                tags: ["Massas", "Clássico Italiano"],
+                image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 6,
+                name: "Poke Havaiano Tropical",
+                restaurant: "Aloha Bowl",
+                price: 44.50,
+                distance: "1.5 km",
+                rating: "4.9",
+                description: "Base de arroz gohan, cubos de salmão marinado no shoyu cítrico, manga palmer, abacate, edamame, sunomono e crispy de couve.",
+                tags: ["Saudável", "Leve", "Havaiano"],
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 7,
+                name: "Picanha na Brasa com Fritas",
+                restaurant: "Brasa & Cortes",
+                price: 89.90,
+                distance: "3.1 km",
+                rating: "4.9",
+                description: "Suculentas tiras de picanha grelhada na parrilla no ponto perfeito, acompanhadas de batatas rústicas com alecrim e farofa da casa.",
+                tags: ["Churrasco", "Carnes", "Para Compartilhar"],
+                image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 8,
+                name: "Tonkotsu Ramen Tradicional",
+                restaurant: "Ichiban Noodles",
+                price: 46.00,
+                distance: "2.0 km",
+                rating: "4.8",
+                description: "Caldo rico cozido por 12 horas, macarrão artesanal, fatias de barriga de porco chashu, ovo marinado ajitama, nori e cebolinha.",
+                tags: ["Oriental", "Ramen", "Comfort Food"],
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=85"
+            },
+            {
+                id: 9,
+                name: "Petit Gâteau com Sorvete",
+                restaurant: "Dolce Vita Confeitaria",
+                price: 28.90,
+                distance: "1.1 km",
+                rating: "4.9",
+                description: "Bolinho quente de chocolate belga 70% com interior super cremoso, servido com bola de sorvete de baunilha e calda de frutas vermelhas.",
+                tags: ["Sobremesa", "Chocolate", "Doce"],
+                image: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=800&q=85"
+            }
+        ];
+
+        // Estado da Aplicação
+        let deck = [...DISHES_DATA];
+        let likedDishes = [];
+        let historyStack = []; // Para função de desfazer (Rewind)
+        let likeCounterSinceLastMatch = 0;
+
+        // Referências DOM
+        const cardDeckEl = document.getElementById('cardDeck');
+        const emptyStateEl = document.getElementById('emptyState');
+        const matchCountBadge = document.getElementById('matchCountBadge');
+        const emptyMatchCount = document.getElementById('emptyMatchCount');
+        const likedListContainer = document.getElementById('likedListContainer');
+        const offcanvasFooter = document.getElementById('offcanvasFooter');
+        const totalMatchesPrice = document.getElementById('totalMatchesPrice');
+        const feedbackToast = document.getElementById('feedbackToast');
+
+        // Botões
+        const btnRewind = document.getElementById('btnRewind');
+        const btnNope = document.getElementById('btnNope');
+        const btnSuper = document.getElementById('btnSuper');
+        const btnLike = document.getElementById('btnLike');
+        const btnResetDeck = document.getElementById('btnResetDeck');
+
+        // Overlay de Match
+        const matchOverlay = document.getElementById('matchOverlay');
+        const matchSubtitle = document.getElementById('matchSubtitle');
+        const matchDishImg = document.getElementById('matchDishImg');
+        const matchDishName = document.getElementById('matchDishName');
+        const matchDishPrice = document.getElementById('matchDishPrice');
+        const btnKeepSwiping = document.getElementById('btnKeepSwiping');
+        const btnGoToMatches = document.getElementById('btnGoToMatches');
+
+        // Offcanvas & Modal Bootstrap
+        const matchesOffcanvas = new bootstrap.Offcanvas(document.getElementById('matchesOffcanvas'));
+        const orderSuccessModal = new bootstrap.Modal(document.getElementById('orderSuccessModal'));
+
+        // Formatar moeda BRL
+        function formatBRL(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Exibir toast temporário
+        let toastTimeout;
+        function showToast(msg) {
+            feedbackToast.textContent = msg;
+            feedbackToast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                feedbackToast.classList.remove('show');
+            }, 1800);
+        }
+
+        // Renderizar a pilha de cards
+        function renderDeck() {
+            // Remove cards existentes mantendo o emptyState
+            const existingCards = cardDeckEl.querySelectorAll('.tinder-card');
+            existingCards.forEach(c => c.remove());
+
+            if (deck.length === 0) {
+                emptyStateEl.style.display = 'flex';
+                btnNope.disabled = true;
+                btnLike.disabled = true;
+                btnSuper.disabled = true;
+                return;
+            }
+
+            emptyStateEl.style.display = 'none';
+            btnNope.disabled = false;
+            btnLike.disabled = false;
+            btnSuper.disabled = false;
+
+            // Renderiza de trás para frente para o primeiro da lista ficar no topo
+            const visibleCards = deck.slice(0, 3).reverse();
+
+            visibleCards.forEach((dish, index) => {
+                const isTopCard = index === visibleCards.length - 1;
+                const stackDepth = visibleCards.length - 1 - index; // 0 = topo, 1 = segundo, 2 = terceiro
+
+                const card = document.createElement('div');
+                card.className = 'tinder-card';
+                card.dataset.id = dish.id;
+
+                // Efeito visual de profundidade na pilha
+                const scale = 1 - (stackDepth * 0.04);
+                const translateY = stackDepth * 10;
+                card.style.transform = `scale(${scale}) translateY(${translateY}px)`;
+                card.style.zIndex = 10 - stackDepth;
+
+                const fallbackImg = `https://placehold.co/600x800/1f2937/ffffff?text=${encodeURIComponent(dish.name)}`;
+
+                card.innerHTML = `
+                    <img src="${dish.image}" alt="${dish.name}" onerror="this.onerror=null;this.src='${fallbackImg}';">
+                    <div class="card-gradient-overlay"></div>
+                    
+                    <div class="rating-pill">
+                        <i class="bi bi-star-fill text-warning"></i>
+                        <span>${dish.rating}</span>
+                    </div>
+
+                    <div class="price-pill">${formatBRL(dish.price)}</div>
+
+                    <!-- Carimbos Dinâmicos -->
+                    <div class="stamp stamp-like">QUERO!</div>
+                    <div class="stamp stamp-nope">PASSO</div>
+                    <div class="stamp stamp-super">SUPER DESEJO!</div>
+
+                    <div class="card-info">
+                        <h2 class="dish-title">${dish.name}</h2>
+                        <div class="restaurant-meta">
+                            <span><i class="bi bi-shop me-1 text-warning"></i>${dish.restaurant}</span>
+                            <span>•</span>
+                            <span><i class="bi bi-geo-alt-fill me-1 text-danger"></i>${dish.distance}</span>
+                        </div>
+                        <p class="dish-desc">${dish.description}</p>
+                        <div class="d-flex flex-wrap gap-1">
+                            ${dish.tags.map(tag => `<span class="tag-badge">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                cardDeckEl.appendChild(card);
+
+                if (isTopCard) {
+                    attachSwipeListeners(card, dish);
+                }
+            });
+
+            btnRewind.disabled = historyStack.length === 0;
+        }
+
+        // Lógica de Arrastar (Touch & Mouse) no Card do Topo
+        function attachSwipeListeners(card, dish) {
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let currentX = 0;
+            let currentY = 0;
+
+            const stampLike = card.querySelector('.stamp-like');
+            const stampNope = card.querySelector('.stamp-nope');
+            const stampSuper = card.querySelector('.stamp-super');
+
+            const onPointerDown = (e) => {
+                // Ignora clique direito
+                if (e.type === 'mousedown' && e.button !== 0) return;
+
+                isDragging = true;
+                card.classList.add('dragging');
+
+                const point = e.type.includes('touch') ? e.touches[0] : e;
+                startX = point.clientX;
+                startY = point.clientY;
+            };
+
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+
+                const point = e.type.includes('touch') ? e.touches[0] : e;
+                currentX = point.clientX - startX;
+                currentY = point.clientY - startY;
+
+                // Rotação proporcional ao arrasto horizontal
+                const rotate = currentX * 0.06;
+                card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rotate}deg)`;
+
+                // Opacidade gradual dos carimbos
+                const threshold = 100;
+                if (currentX > 15) {
+                    stampLike.style.opacity = Math.min(currentX / threshold, 1);
+                    stampNope.style.opacity = 0;
+                    stampSuper.style.opacity = 0;
+                } else if (currentX < -15) {
+                    stampNope.style.opacity = Math.min(Math.abs(currentX) / threshold, 1);
+                    stampLike.style.opacity = 0;
+                    stampSuper.style.opacity = 0;
+                } else if (currentY < -40 && Math.abs(currentX) < 40) {
+                    stampSuper.style.opacity = Math.min(Math.abs(currentY) / 110, 1);
+                    stampLike.style.opacity = 0;
+                    stampNope.style.opacity = 0;
+                } else {
+                    stampLike.style.opacity = 0;
+                    stampNope.style.opacity = 0;
+                    stampSuper.style.opacity = 0;
+                }
+            };
+
+            const onPointerUp = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.classList.remove('dragging');
+
+                const swipeThreshold = 105;
+
+                if (currentX > swipeThreshold) {
+                    completeSwipe(card, dish, 'right');
+                } else if (currentX < -swipeThreshold) {
+                    completeSwipe(card, dish, 'left');
+                } else if (currentY < -115 && Math.abs(currentX) < 60) {
+                    completeSwipe(card, dish, 'super');
+                } else {
+                    // Retorno elástico para o centro
+                    card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+                    stampLike.style.opacity = 0;
+                    stampNope.style.opacity = 0;
+                    stampSuper.style.opacity = 0;
+                }
+
+                currentX = 0;
+                currentY = 0;
+            };
+
+            // Eventos Mouse
+            card.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            // Eventos Touch
+            card.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+
+            // Limpeza automática quando o card sair do DOM
+            card._cleanup = () => {
+                window.removeEventListener('mousemove', onPointerMove);
+                window.removeEventListener('mouseup', onPointerUp);
+                window.removeEventListener('touchmove', onPointerMove);
+                window.removeEventListener('touchend', onPointerUp);
+            };
+        }
+
+        // Executar saída animada do card e processar escolha
+        function completeSwipe(card, dish, direction) {
+            if (card._cleanup) card._cleanup();
+
+            const stampLike = card.querySelector('.stamp-like');
+            const stampNope = card.querySelector('.stamp-nope');
+            const stampSuper = card.querySelector('.stamp-super');
+
+            card.style.transition = 'transform 0.42s ease-out, opacity 0.35s ease-out';
+
+            if (direction === 'right') {
+                stampLike.style.opacity = 1;
+                card.style.transform = 'translate(550px, 60px) rotate(28deg)';
+                card.style.opacity = '0';
+                handleLike(dish, false);
+            } else if (direction === 'left') {
+                stampNope.style.opacity = 1;
+                card.style.transform = 'translate(-550px, 60px) rotate(-28deg)';
+                card.style.opacity = '0';
+                showToast(`Passou: ${dish.name}`);
+            } else if (direction === 'super') {
+                stampSuper.style.opacity = 1;
+                card.style.transform = 'translate(0px, -650px) rotate(0deg)';
+                card.style.opacity = '0';
+                handleLike(dish, true);
+            }
+
+            // Salva no histórico para permitir desfazer
+            historyStack.push({ dish, direction });
+            deck.shift();
+
+            setTimeout(() => {
+                renderDeck();
+            }, 240);
+        }
+
+        // Processar Like / Super Like
+        function handleLike(dish, isSuper) {
+            const alreadyLiked = likedDishes.some(item => item.id === dish.id);
+            if (!alreadyLiked) {
+                likedDishes.unshift({ ...dish, isSuper });
+                updateMatchesUI();
+            }
+
+            likeCounterSinceLastMatch++;
+
+            // Exibe tela festiva "Deu Match!" no Super Like ou a cada 2 likes
+            if (isSuper || likeCounterSinceLastMatch >= 2) {
+                likeCounterSinceLastMatch = 0;
+                setTimeout(() => showMatchCelebration(dish), 280);
+            } else {
+                showToast(`❤️ Adicionado aos Matches!`);
+            }
+        }
+
+        // Acionar swipe via botões inferiores ou teclado
+        function triggerButtonSwipe(direction) {
+            if (deck.length === 0) return;
+            const topCard = cardDeckEl.querySelector('.tinder-card:last-child');
+            const topDish = deck[0];
+            if (topCard && topDish) {
+                completeSwipe(topCard, topDish, direction);
+            }
+        }
+
+        // Desfazer última ação (Rewind)
+        function rewindLastCard() {
+            if (historyStack.length === 0) return;
+
+            const lastAction = historyStack.pop();
+            deck.unshift(lastAction.dish);
+
+            // Se havia curtido, remove dos matches ao desfazer
+            if (lastAction.direction === 'right' || lastAction.direction === 'super') {
+                likedDishes = likedDishes.filter(item => item.id !== lastAction.dish.id);
+                updateMatchesUI();
+            }
+
+            showToast(`↩️ Voltando: ${lastAction.dish.name}`);
+            renderDeck();
+        }
+
+        // Exibir Overlay Festivo de Match
+        function showMatchCelebration(dish) {
+            matchSubtitle.innerHTML = `Você e <strong>${dish.restaurant}</strong> combinaram perfeitamente!`;
+            matchDishImg.src = dish.image;
+            matchDishName.textContent = dish.name;
+            matchDishPrice.textContent = `${formatBRL(dish.price)} • ${dish.distance} de distância`;
+            matchOverlay.style.display = 'flex';
+        }
+
+        // Atualizar lista de Matches no Offcanvas e Badges
+        function updateMatchesUI() {
+            const count = likedDishes.length;
+            matchCountBadge.textContent = count;
+            emptyMatchCount.textContent = count;
+
+            if (count === 0) {
+                likedListContainer.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-heartbreak fs-1 d-block mb-2 opacity-50"></i>
+                        <p class="mb-1 fw-semibold">Nenhum match ainda</p>
+                        <small>Arraste os pratos para a direita para salvar seus favoritos aqui!</small>
+                    </div>
+                `;
+                offcanvasFooter.style.display = 'none';
+                return;
+            }
+
+            offcanvasFooter.style.display = 'block';
+            const total = likedDishes.reduce((sum, item) => sum + item.price, 0);
+            totalMatchesPrice.textContent = formatBRL(total);
+
+            likedListContainer.innerHTML = likedDishes.map(item => `
+                <div class="liked-item-card d-flex align-items-center gap-3">
+                    <img src="${item.image}" alt="${item.name}" class="liked-thumb" onerror="this.src='https://placehold.co/150x150/1f2937/fff?text=Prato'">
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex align-items-center gap-1">
+                            <h6 class="fw-bold mb-0 text-truncate">${item.name}</h6>
+                            ${item.isSuper ? '<i class="bi bi-star-fill text-primary small" title="Super Desejo"></i>' : ''}
+                        </div>
+                        <div class="text-muted small text-truncate">${item.restaurant} • ${item.distance}</div>
+                        <div class="fw-bold text-danger small mt-1">${formatBRL(item.price)}</div>
+                    </div>
+                    <div class="d-flex flex-column gap-1">
+                        <button class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" onclick="simulateSingleOrder('${item.name.replace(/'/g, "\\'")}', '${item.restaurant.replace(/'/g, "\\'")}')">
+                            Pedir
+                        </button>
+                        <button class="btn btn-sm btn-link text-muted text-decoration-none p-0 small" onclick="removeMatch(${item.id})">
+                            Remover
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Remover item específico dos Matches
+        window.removeMatch = function(id) {
+            likedDishes = likedDishes.filter(item => item.id !== id);
+            updateMatchesUI();
+        };
+
+        // Simular pedido individual
+        window.simulateSingleOrder = function(dishName, restaurantName) {
+            matchesOffcanvas.hide();
+            document.getElementById('orderModalText').innerHTML = `
+                Seu pedido de <strong>${dishName}</strong> foi enviado para <strong>${restaurantName}</strong>. Tempo estimado: 30-40 min!
+            `;
+            orderSuccessModal.show();
+        };
+
+        // Event Listeners dos Botões
+        btnLike.addEventListener('click', () => triggerButtonSwipe('right'));
+        btnNope.addEventListener('click', () => triggerButtonSwipe('left'));
+        btnSuper.addEventListener('click', () => triggerButtonSwipe('super'));
+        btnRewind.addEventListener('click', rewindLastCard);
+
+        btnResetDeck.addEventListener('click', () => {
+            deck = [...DISHES_DATA];
+            historyStack = [];
+            renderDeck();
+            showToast('🔄 Cardápio recarregado!');
+        });
+
+        btnKeepSwiping.addEventListener('click', () => {
+            matchOverlay.style.display = 'none';
+        });
+
+        btnGoToMatches.addEventListener('click', () => {
+            matchOverlay.style.display = 'none';
+            matchesOffcanvas.show();
+        });
+
+        document.getElementById('btnSimulateOrderAll').addEventListener('click', () => {
+            matchesOffcanvas.hide();
+            document.getElementById('orderModalText').innerHTML = `
+                Seus <strong>${likedDishes.length} pratos favoritos</strong> foram enviados com sucesso para os restaurantes parceiros!
+            `;
+            orderSuccessModal.show();
+        });
+
+        // Atalhos de Teclado
+        document.addEventListener('keydown', (e) => {
+            if (matchOverlay.style.display === 'flex') {
+                if (e.key === 'Escape' || e.key === 'Enter') {
+                    matchOverlay.style.display = 'none';
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                triggerButtonSwipe('right');
+            } else if (e.key === 'ArrowLeft') {
+                triggerButtonSwipe('left');
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                triggerButtonSwipe('super');
+            } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
+                rewindLastCard();
+            }
+        });
+
+        // Inicialização
+        updateMatchesUI();
+        renderDeck();
+    </script>
+</body>
+</html>
